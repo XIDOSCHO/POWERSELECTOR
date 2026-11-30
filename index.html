@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>스마트 제조 & 파트리스트 선별 시스템</title>
-    <!-- Tailwind CSS (v3 CDN + 정적 CSS 백업) -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SheetJS for Excel handling -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
@@ -15,21 +16,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
     <style>
-        /* 구형 브라우저 및 CDN 차단 환경 대비 기본 다크모드/레이아웃 보장 CSS */
-        body {
-            background-color: #0f172a !important;
-            color: #f1f5f9 !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            margin: 0;
-        }
-        header {
-            background-color: #1e293b !important;
-            border-bottom: 1px solid #334155;
-            padding: 12px 16px;
-        }
-        .hidden {
-            display: none !important;
-        }
         .process-chip {
             transition: all 0.2s ease;
         }
@@ -53,19 +39,19 @@
             
             <!-- 앱 타이틀 및 프로젝트 선택 -->
             <div class="flex items-center gap-3">
-                <div class="bg-blue-600 p-2.5 rounded-xl shadow-md shadow-blue-500/20 flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <div class="bg-blue-600 p-2 rounded-xl shadow-md shadow-blue-500/20">
+                    <i data-lucide="layers" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <select id="projectSelect" class="bg-slate-700 text-white font-bold text-base md:text-lg rounded-lg px-3 py-1.5 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[160px]">
+                        <select id="projectSelect" class="bg-slate-700 text-white font-bold text-base md:text-lg rounded-lg px-2.5 py-1 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <!-- JS dynamic options -->
                         </select>
-                        <button id="addProjectBtn" type="button" class="bg-slate-700 hover:bg-slate-600 p-2 rounded-lg border border-slate-600 transition flex items-center justify-center" title="새 프로젝트 추가">
-                            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <button id="addProjectBtn" type="button" class="bg-slate-700 hover:bg-slate-600 p-1.5 rounded-lg border border-slate-600 transition" title="새 프로젝트 추가">
+                            <i data-lucide="plus" class="w-4 h-4 text-blue-400"></i>
                         </button>
-                        <button id="deleteProjectBtn" type="button" class="bg-slate-700 hover:bg-rose-900/60 p-2 rounded-lg border border-slate-600 transition flex items-center justify-center" title="현재 프로젝트 삭제">
-                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <button id="deleteProjectBtn" type="button" class="bg-slate-700 hover:bg-rose-900/60 p-1.5 rounded-lg border border-slate-600 transition" title="현재 프로젝트 삭제">
+                            <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i>
                         </button>
                     </div>
                     <p class="text-xs text-slate-400 mt-0.5">공정 진행 & 부재 선별 실시간 현황판</p>
@@ -91,7 +77,7 @@
             </div>
 
             <!-- 권한 모드 및 데이터 관리 -->
-            <div class="flex items-center gap-1.5 md:gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 md:gap-2">
                 <!-- 실시간 구동 상태 표시 태그 -->
                 <div id="syncBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700/50 text-slate-300 border border-slate-600/50 text-xs font-medium">
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -99,34 +85,31 @@
                 </div>
 
                 <div id="roleBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold">
-                    <span>👁️ 조회 전용 (Read Only)</span>
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span>조회 전용 (Read Only)</span>
                 </div>
                 <button id="authToggleBtn" type="button" class="bg-blue-600 hover:bg-blue-500 text-white font-medium px-3 py-1.5 rounded-lg text-xs shadow-md transition flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                     <span>권한 변경</span>
                 </button>
 
-                <!-- 도면 폴더 선택 버튼 -->
-                <button id="selectDrawingFolderBtn" type="button" class="bg-amber-600/20 hover:bg-amber-600/30 px-2.5 py-2 rounded-lg border border-amber-500/50 text-amber-300 hover:text-amber-200 transition shadow-sm flex items-center gap-1.5" title="PDF 도면 저장 폴더 또는 파일 일괄 지정">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                    <span class="text-xs font-bold" id="drawingFolderStatusText">도면폴더</span>
+                <!-- 도면 폴더 선택 아이콘 버튼 -->
+                <button id="selectDrawingFolderBtn" type="button" class="bg-amber-600/20 hover:bg-amber-600/30 p-2 rounded-lg border border-amber-500/50 text-amber-300 hover:text-amber-200 transition shadow-sm flex items-center gap-1" title="PDF 도면 저장 폴더 설정">
+                    <i data-lucide="folder-search" class="w-4 h-4"></i>
+                    <span class="text-xs font-bold hidden lg:inline" id="drawingFolderStatusText">도면폴더 설정</span>
                 </button>
-                <input type="file" id="drawingFilesInput" accept=".pdf,application/pdf" multiple class="hidden">
 
                 <!-- 클라우드 연동(구름 아이콘) 버튼 -->
-                <button id="cloudConfigBtn" type="button" class="bg-blue-600/20 hover:bg-blue-600/30 px-2.5 py-2 rounded-lg border border-blue-500/50 text-blue-300 hover:text-blue-200 transition shadow-sm flex items-center gap-1" title="Firebase 클라우드 연동 설정">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-                    <span class="text-xs font-bold hidden sm:inline">동기화</span>
+                <button id="cloudConfigBtn" type="button" class="bg-blue-600/20 hover:bg-blue-600/30 p-2 rounded-lg border border-blue-500/50 text-blue-300 hover:text-blue-200 transition shadow-sm" title="Firebase 클라우드 연동 설정">
+                    <i data-lucide="cloud" class="w-4 h-4"></i>
                 </button>
                 <div class="h-5 w-px bg-slate-700 mx-0.5"></div>
-                <button id="excelImportBtn" type="button" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-2 rounded-lg border border-slate-600 text-slate-200 transition flex items-center gap-1" title="엑셀 불러오기">
-                    <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span class="text-xs font-medium hidden md:inline">불러오기</span>
+                <button id="excelImportBtn" type="button" class="bg-slate-700 hover:bg-slate-600 p-2 rounded-lg border border-slate-600 text-slate-200 transition" title="엑셀 불러오기">
+                    <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
                 </button>
                 <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden">
-                <button id="excelExportBtn" type="button" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-2 rounded-lg border border-slate-600 text-slate-200 transition flex items-center gap-1" title="엑셀 내보내기">
-                    <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span class="text-xs font-medium hidden md:inline">내보내기</span>
+                <button id="excelExportBtn" type="button" class="bg-slate-700 hover:bg-slate-600 p-2 rounded-lg border border-slate-600 text-slate-200 transition" title="엑셀 내보내기">
+                    <i data-lucide="download" class="w-4 h-4 text-blue-400"></i>
                 </button>
             </div>
         </div>
@@ -150,7 +133,7 @@
             <!-- 검색 및 상태 필터 -->
             <div class="w-full md:w-auto flex items-center gap-2">
                 <div class="relative flex-1 md:w-64">
-                    <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
                     <input type="text" id="searchInput" placeholder="도번, 품명, 품번, 자재구분, Location..." class="w-full bg-slate-900 border border-slate-700 text-slate-100 pl-9 pr-3 py-1.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 
@@ -161,12 +144,12 @@
                     <option value="PENDING">미완료 (진행중/대기)</option>
                 </select>
 
-                <div class="flex border border-slate-700 rounded-lg overflow-hidden bg-slate-900 shrink-0">
+                <div class="flex border border-slate-700 rounded-lg overflow-hidden bg-slate-900">
                     <button id="viewCardBtn" type="button" class="p-2 bg-blue-600 text-white" title="카드 보기">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
                     </button>
                     <button id="viewListBtn" type="button" class="p-2 text-slate-400 hover:text-white" title="리스트 보기">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        <i data-lucide="list" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
@@ -180,7 +163,7 @@
         </div>
 
         <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 text-slate-500">
-            <svg class="w-16 h-16 mb-3 stroke-1 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            <i data-lucide="inbox" class="w-16 h-16 mb-3 stroke-1"></i>
             <p class="text-lg font-medium text-slate-400">표시할 부품 데이터가 없습니다.</p>
             <p class="text-sm">엑셀 파일을 업로드하거나 검색 조건을 변경해 보세요.</p>
         </div>
@@ -191,12 +174,10 @@
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    <i data-lucide="shield-check" class="w-5 h-5 text-blue-400"></i>
                     선별자 작업 권한 인증
                 </h3>
-                <button id="closeAuthModal" type="button" class="text-slate-400 hover:text-white p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
+                <button id="closeAuthModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <p class="text-sm text-slate-400 mb-4">입력 및 공정/선별 완료 처리를 위해 PIN 번호를 입력해 주세요. (기본 PIN: <strong class="text-blue-400">1234</strong>)</p>
             
@@ -225,7 +206,7 @@
     <div id="deleteProjectModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div class="flex items-center gap-3 mb-4 text-rose-400">
-                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
                 <h3 class="text-lg font-bold text-white">프로젝트 삭제</h3>
             </div>
             <p class="text-sm text-slate-300 mb-2">삭제할 프로젝트: <span id="deleteProjectNamePreview" class="font-mono font-bold text-rose-400"></span></p>
@@ -242,16 +223,14 @@
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-lg shadow-2xl">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                    <i data-lucide="cloud" class="w-5 h-5 text-blue-400"></i>
                     Firebase 실시간 동기화 설정
                 </h3>
-                <button id="closeCloudModal" type="button" class="text-slate-400 hover:text-white p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
+                <button id="closeCloudModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             
             <p class="text-xs text-slate-300 mb-4 leading-relaxed">
-                Google Firebase 콘솔에서 발급받은 <strong class="text-blue-400">firebaseConfig</strong> 코드를 아래에 붙여넣으시면, PC와 모든 태블릿/스마트폰 간 <strong>실시간 동기화</strong>가 시작됩니다.
+                Google Firebase 콘솔에서 발급받은 <strong class="text-blue-400">firebaseConfig</strong> 코드를 아래에 붙여넣으시면, 팀원들의 모든 스마트폰/태블릿/PC 간 <strong>실시간 동기화</strong>가 시작됩니다.
             </p>
 
             <div class="mb-4">
@@ -281,7 +260,7 @@
     <div id="exportOverwriteModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div class="flex items-center gap-3 mb-4 text-blue-400">
-                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+                <i data-lucide="file-check-2" class="w-6 h-6"></i>
                 <h3 class="text-lg font-bold text-white">엑셀 파일 내보내기 및 경로 지정</h3>
             </div>
             
@@ -289,9 +268,9 @@
                 <label class="text-xs text-slate-400 block mb-1">저장/덮어쓰기 할 파일명 (경로 지정):</label>
                 <div class="flex gap-2">
                     <input type="text" id="exportFileNameInput" class="flex-1 bg-slate-900 border border-slate-700 text-white font-mono text-sm px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <button id="changeExportLocationBtn" type="button" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-blue-300 px-3 py-2 rounded-xl border border-slate-600 transition shrink-0 flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                        <span>경로 변경</span>
+                    <button id="changeExportLocationBtn" type="button" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-blue-300 px-3 py-2 rounded-xl border border-slate-600 transition shrink-0 flex items-center gap-1" title="다른 폴더나 파일 위치 지정">
+                        <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                        경로 변경
                     </button>
                 </div>
                 <p class="text-[11px] text-slate-400 mt-1.5">* '경로 변경'을 누르면 원하는 내보내기 폴더 위치를 선택할 수 있습니다.</p>
@@ -308,7 +287,7 @@
     <div id="duplicateProjectModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div class="flex items-center gap-3 mb-4 text-amber-400">
-                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
                 <h3 class="text-lg font-bold text-white">동일한 이름의 프로젝트 존재</h3>
             </div>
             <p class="text-sm text-slate-300 mb-2">가져올 파일 프로젝트: <span id="dupProjectNamePreview" class="font-mono font-bold text-amber-400"></span></p>
@@ -332,20 +311,20 @@
         </div>
     </div>
 
-    <!-- 범용 안내 및 도면 알림 모달 -->
+    <!-- 도면 없음 & 도면 알림 모달 -->
     <div id="drawingNoticeModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-2xl text-center">
             <div class="w-12 h-12 bg-amber-500/20 border border-amber-500/40 text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <i data-lucide="file-warning" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2" id="drawingNoticeTitle">알림</h3>
+            <h3 class="text-lg font-bold text-white mb-2" id="drawingNoticeTitle">도면 없음</h3>
             <p class="text-xs text-slate-300 mb-5 leading-relaxed" id="drawingNoticeMessage">
-                메시지 내용
+                선택된 도면 폴더에서 일치하는 PDF 도면 파일을 찾을 수 없습니다.
             </p>
             <div class="flex gap-2 justify-center">
                 <button id="changeDrawingFolderInNoticeBtn" type="button" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold transition flex items-center gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                    <span>도면 폴더/파일 지정</span>
+                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                    도면 폴더 변경
                 </button>
                 <button id="closeDrawingNoticeBtn" type="button" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition shadow-md">
                     확인
@@ -375,7 +354,7 @@
             'DEFAULT': 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
         };
 
-        // 초기 데모 데이터
+        // 초기 데모 데이터 (단품코드 포함, UI 미노출)
         const DEFAULT_DATA = {
             "EXCAVATOR_PRJ_01": [
                 {
@@ -412,13 +391,7 @@
         };
 
         // 앱 상태 관리
-        let savedProjects = null;
-        try {
-            savedProjects = JSON.parse(localStorage.getItem('smart_parts_projects'));
-        } catch (e) {
-            savedProjects = null;
-        }
-
+        let savedProjects = JSON.parse(localStorage.getItem('smart_parts_projects'));
         let appState = {
             projects: (savedProjects && Object.keys(savedProjects).length > 0) ? savedProjects : JSON.parse(JSON.stringify(DEFAULT_DATA)),
             currentProject: localStorage.getItem('smart_parts_current_prj') || "EXCAVATOR_PRJ_01",
@@ -433,11 +406,8 @@
         let isFirebaseConnected = false;
         let unsubscribeSnapshot = null;
 
-        // 도면 저장 폴더 DirectoryHandle 저장용 (PC용)
+        // 도면 저장 폴더 DirectoryHandle 저장용
         let drawingDirectoryHandle = null;
-
-        // 태블릿/모바일용 다중 선택 PDF 파일 저장소 (메모리 맵)
-        let loadedDrawingFiles = [];
 
         // 불러온 파일의 핸들 저장 (실제 덮어쓰기용)
         let currentFileHandle = null;
@@ -446,6 +416,7 @@
         let pendingImportData = null;
 
         document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
             initProjectDropdown();
             initFirebaseFromStorage();
             initDrawingFolderHandle();
@@ -453,30 +424,15 @@
             renderApp();
         });
 
-        function showAppMessage(title, message, showFolderBtn = false) {
-            document.getElementById('drawingNoticeTitle').textContent = title;
-            document.getElementById('drawingNoticeMessage').innerHTML = message;
-            const folderBtn = document.getElementById('changeDrawingFolderInNoticeBtn');
-            if (folderBtn) {
-                if (showFolderBtn) folderBtn.classList.remove('hidden');
-                else folderBtn.classList.add('hidden');
-            }
-            document.getElementById('drawingNoticeModal').classList.remove('hidden');
-        }
-
         function saveData() {
-            try {
-                localStorage.setItem('smart_parts_projects', JSON.stringify(appState.projects));
-                localStorage.setItem('smart_parts_current_prj', appState.currentProject);
-            } catch (e) {
-                console.error("Local storage save error:", e);
-            }
+            localStorage.setItem('smart_parts_projects', JSON.stringify(appState.projects));
+            localStorage.setItem('smart_parts_current_prj', appState.currentProject);
 
             // Firebase 클라우드 연결 상태라면 클라우드 DB에도 실시간 동기화 업데이트
             if (isFirebaseConnected && db) {
                 const currentData = appState.projects[appState.currentProject] || [];
                 db.collection('projects').doc(appState.currentProject).set({
-                    parts: JSON.parse(JSON.stringify(currentData)),
+                    parts: currentData,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }).catch(err => console.error("Firebase Sync Error:", err));
             }
@@ -485,7 +441,7 @@
         // Firebase 설정 초기화 함수
         function initFirebaseFromStorage() {
             const savedConfigStr = localStorage.getItem('smart_parts_firebase_config');
-            if (savedConfigStr && typeof firebase !== 'undefined') {
+            if (savedConfigStr) {
                 try {
                     const config = JSON.parse(savedConfigStr);
                     if (!firebase.apps.length) {
@@ -576,110 +532,35 @@
             }
         }
 
-        function updateDrawingFolderUI(label) {
+        function updateDrawingFolderUI(folderName) {
             const btnText = document.getElementById('drawingFolderStatusText');
             if (btnText) {
-                btnText.textContent = label ? label : '도면폴더';
+                btnText.textContent = folderName ? `${folderName}` : '도면폴더 설정';
             }
         }
 
-        // 사용자 폴더(PC) 또는 다중 PDF 파일(태블릿/모바일) 선택 창 호출
+        // 사용자 폴더 선택 창 호출
         async function selectDrawingFolder() {
-            const isMobileOrTablet = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-            if (!isMobileOrTablet && 'showDirectoryPicker' in window) {
+            if ('showDirectoryPicker' in window) {
                 try {
                     const handle = await window.showDirectoryPicker();
-                    loadedDrawingFiles = []; // PC 폴더 모드 전환 시 모바일 파일 초기화
                     await saveDrawingFolderHandle(handle);
-                    showAppMessage('도면 폴더 설정 완료', `<strong>[${handle.name}]</strong> 폴더가 도면 저장소로 지정되었습니다.`, true);
+                    alert(`도면 저장 폴더가 [${handle.name}] (으)로 지정되었습니다.`);
                 } catch (err) {
                     if (err.name !== 'AbortError') {
                         console.error('Directory picker error:', err);
-                        document.getElementById('drawingFilesInput').click();
+                        alert('폴더를 선택할 수 없습니다. 브라우저 설정을 확인해 주세요.');
                     }
                 }
             } else {
-                // 태블릿 및 모바일 환경: PDF 파일 일괄 선택기 호출
-                document.getElementById('drawingFilesInput').click();
+                showDrawingNotice(
+                    '도면 열람 안내',
+                    '모바일/태블릿 또는 현재 브라우저 환경에서는 로컬 폴더 직접 접근이 제한됩니다. PC Chrome/Edge 브라우저에서 도면 폴더를 지정해 주세요.'
+                );
             }
         }
 
-        // 태블릿/모바일 다중 PDF 파일 선택 완료 처리
-        function handleDrawingFilesSelected(e) {
-            const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith('.pdf'));
-            if (files.length > 0) {
-                loadedDrawingFiles = files;
-                drawingDirectoryHandle = null;
-                updateDrawingFolderUI(`도면 ${files.length}개`);
-                showAppMessage('도면 파일 불러오기 완료', `총 <strong>${files.length}개</strong>의 PDF 도면이 로드되었습니다.<br><span class="text-xs text-slate-400 mt-1 block">이제 파트리스트에서 노란색 [품번]을 터치하면 해당 도면이 즉시 열립니다.</span>`, true);
-            }
-            e.target.value = '';
-        }
-
-        // 단품코드 및 리비전 매칭 헬퍼 함수
-        function findBestMatchingDrawing(fileEntries, targetCode) {
-            const normalizeSegment = (seg) => {
-                return seg.split('-').map(part => {
-                    if (/^\d+$/.test(part)) {
-                        return String(parseInt(part, 10));
-                    }
-                    const numAlphaMatch = part.match(/^0*(\d+)([a-zA-Z]+.*)$/);
-                    if (numAlphaMatch) {
-                        return numAlphaMatch[1] + numAlphaMatch[2];
-                    }
-                    return part;
-                }).join('-');
-            };
-
-            const parseCodeTokens = (str) => {
-                const parts = str.toLowerCase().trim().split(/[-_]+/).filter(Boolean);
-                return parts.map(normalizeSegment);
-            };
-
-            const targetTokens = parseCodeTokens(targetCode);
-            const matched = [];
-
-            for (const item of fileEntries) {
-                const fileName = item.name;
-                if (!fileName.toLowerCase().endsWith('.pdf')) continue;
-
-                const fileNameWithoutExt = fileName.substring(0, fileName.length - 4);
-                let revNum = -1;
-                let baseNameStr = fileNameWithoutExt;
-
-                const revMatch = fileNameWithoutExt.match(/(?:_|-)([0-9]{1,3})$/);
-                if (revMatch) {
-                    revNum = parseInt(revMatch[1], 10);
-                    baseNameStr = fileNameWithoutExt.substring(0, revMatch.index);
-                }
-
-                const fileBaseTokens = parseCodeTokens(baseNameStr);
-                const fullFileTokens = parseCodeTokens(fileNameWithoutExt);
-
-                const isBaseMatch = fileBaseTokens.length === targetTokens.length &&
-                    fileBaseTokens.every((token, idx) => token === targetTokens[idx]);
-
-                const isFullMatch = fullFileTokens.length === targetTokens.length &&
-                    fullFileTokens.every((token, idx) => token === targetTokens[idx]);
-
-                if (isBaseMatch || isFullMatch) {
-                    matched.push({
-                        source: item.source,
-                        fileName: fileName,
-                        revNum: revNum
-                    });
-                }
-            }
-
-            if (matched.length > 0) {
-                matched.sort((a, b) => b.revNum - a.revNum);
-                return matched[0];
-            }
-            return null;
-        }
-
-        // 품번 클릭 시 단품코드 기반 도면 열기 (PC 폴더 + 태블릿 일괄 파일 모두 지원)
+        // 품번 클릭 시 단품코드 기반 도면 열기 (리비전 _00/_01 및 01-1 = 1-1, 04A = 4A, 03A-1 = 3A-1 유연 파싱 로직 포함)
         async function openPartDrawing(partId) {
             const parts = appState.projects[appState.currentProject] || [];
             const part = parts.find(p => p.id === partId);
@@ -687,57 +568,113 @@
 
             const code = (part.singleItemCode || '').trim();
             if (!code || code === '-' || code === 'undefined' || code === 'null') {
-                showAppMessage('단품코드정보누락', '해당 부품에 등록된 단품코드 정보가 없습니다.<br><span class="text-xs text-slate-400 mt-1 block">엑셀 파일의 [단품코드] 열에 정보가 기재되어 있는지 확인해 주세요.</span>');
+                showDrawingNotice('단품코드정보누락', '해당 부품에 등록된 단품코드 정보가 없습니다. 엑셀 파일의 [단품코드] 열에 정보가 기재되어 있는지 확인해 주세요.');
                 return;
             }
 
-            // 1. 태블릿/모바일 다중 선택 파일 메모리에서 우선 검색
-            if (loadedDrawingFiles.length > 0) {
-                const entries = loadedDrawingFiles.map(f => ({ name: f.name, source: f }));
-                const bestMatch = findBestMatchingDrawing(entries, code);
-                if (bestMatch) {
-                    const fileUrl = URL.createObjectURL(bestMatch.source);
-                    window.open(fileUrl, '_blank');
-                    return;
+            // 폴더가 아직 선택되지 않았을 때 선택 유도
+            if (!drawingDirectoryHandle) {
+                if ('showDirectoryPicker' in window) {
+                    try {
+                        const handle = await window.showDirectoryPicker();
+                        await saveDrawingFolderHandle(handle);
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                    }
                 } else {
-                    showAppMessage('도면 없음', `불러온 ${loadedDrawingFiles.length}개의 PDF 파일 중에 <strong>[${code}]</strong> 와(과) 일치하는 도면을 찾을 수 없습니다.`, true);
+                    showDrawingNotice('도면폴더 미지정', `찾는 단품코드: [${code}.pdf]<br>도면 폴더를 선택할 수 없는 환경입니다.`);
                     return;
                 }
             }
 
-            // 2. PC 폴더 핸들(DirectoryHandle)에서 검색
-            if (drawingDirectoryHandle && 'getFileHandle' in drawingDirectoryHandle) {
+            if (drawingDirectoryHandle) {
                 try {
-                    const entries = [];
+                    // 각 하이픈(-) 세그먼트에서 앞자리의 무의미한 0을 제거하는 정규화 함수
+                    // 예: "01" -> "1", "02" -> "2", "04A" -> "4A", "03A-1" -> "3A-1"
+                    const normalizeSegment = (seg) => {
+                        return seg.split('-').map(part => {
+                            // 1) 순수 숫자 (예: "01" -> "1", "02" -> "2")
+                            if (/^\d+$/.test(part)) {
+                                return String(parseInt(part, 10));
+                            }
+                            // 2) 앞자리 0 + 숫자 + 알파벳 조합 (예: "04A" -> "4A", "03A" -> "3A", "002B" -> "2B")
+                            const numAlphaMatch = part.match(/^0*(\d+)([a-zA-Z]+.*)$/);
+                            if (numAlphaMatch) {
+                                return numAlphaMatch[1] + numAlphaMatch[2];
+                            }
+                            return part;
+                        }).join('-');
+                    };
+
+                    // 하이픈/언더바로 분할 후 정규화된 토큰 배열 반환
+                    const parseCodeTokens = (str) => {
+                        const parts = str.toLowerCase().trim().split(/[-_]+/).filter(Boolean);
+                        return parts.map(normalizeSegment);
+                    };
+
+                    const targetTokens = parseCodeTokens(code);
+                    const matchedFiles = [];
+
                     for await (const entry of drawingDirectoryHandle.values()) {
-                        if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.pdf')) {
-                            entries.push({ name: entry.name, source: entry });
+                        if (entry.kind !== 'file') continue;
+                        const fileName = entry.name;
+                        if (!fileName.toLowerCase().endsWith('.pdf')) continue;
+
+                        const fileNameWithoutExt = fileName.substring(0, fileName.length - 4);
+                        
+                        // 리비전 추출: 끝이 _숫자 또는 -숫자 (예: _00, _01, _02)
+                        let revNum = -1;
+                        let baseNameStr = fileNameWithoutExt;
+                        
+                        const revMatch = fileNameWithoutExt.match(/(?:_|-)([0-9]{1,3})$/);
+                        if (revMatch) {
+                            revNum = parseInt(revMatch[1], 10);
+                            baseNameStr = fileNameWithoutExt.substring(0, revMatch.index);
+                        }
+
+                        const fileBaseTokens = parseCodeTokens(baseNameStr);
+                        const fullFileTokens = parseCodeTokens(fileNameWithoutExt);
+
+                        // 리비전을 제외한 기본 토큰이 완전히 일치하는지 검사 (01-1 == 1-1, 04A == 4A, -1 != -11)
+                        const isBaseMatch = fileBaseTokens.length === targetTokens.length &&
+                            fileBaseTokens.every((token, idx) => token === targetTokens[idx]);
+
+                        // 리비전 기호가 없거나 자체 코드에 숫자가 붙은 전체 코드와 일치하는지 검사
+                        const isFullMatch = fullFileTokens.length === targetTokens.length &&
+                            fullFileTokens.every((token, idx) => token === targetTokens[idx]);
+
+                        if (isBaseMatch || isFullMatch) {
+                            matchedFiles.push({
+                                handle: entry,
+                                fileName: fileName,
+                                revNum: revNum
+                            });
                         }
                     }
 
-                    const bestMatch = findBestMatchingDrawing(entries, code);
-                    if (bestMatch) {
-                        const file = await bestMatch.source.getFile();
+                    if (matchedFiles.length > 0) {
+                        // 리비전 번호가 가장 큰 파일 우선 정렬 (최신 리비전 선택)
+                        matchedFiles.sort((a, b) => b.revNum - a.revNum);
+                        const bestMatch = matchedFiles[0];
+                        const file = await bestMatch.handle.getFile();
                         const fileUrl = URL.createObjectURL(file);
                         window.open(fileUrl, '_blank');
                         return;
                     } else {
-                        showAppMessage('도면 없음', `지정된 도면 폴더 [${drawingDirectoryHandle.name}] 내에 <strong>[${code}]</strong> 와(과) 일치하는 PDF 도면 파일을 찾을 수 없습니다.`, true);
-                        return;
+                        showDrawingNotice('도면 없음', `지정된 도면 폴더 [${drawingDirectoryHandle.name}] 내에 <strong>[${code}]</strong> 와(과) 일치하는 PDF 도면 파일을 찾을 수 없습니다.`);
                     }
                 } catch (err) {
                     console.error('도면 검색 중 오류 발생:', err);
-                    showAppMessage('도면 읽기 오류', `지정된 도면 폴더 [${drawingDirectoryHandle.name}] 내의 도면 파일을 읽는 도중 오류가 발생했습니다. 폴더를 다시 지정해 주세요.`, true);
-                    return;
+                    showDrawingNotice('도면 읽기 오류', `지정된 도면 폴더 [${drawingDirectoryHandle.name}] 내의 도면 파일을 읽는 도중 오류가 발생했습니다. 폴더 권한을 다시 지정해 주세요.`);
                 }
             }
+        }
 
-            // 3. 아직 도면 폴더/파일이 지정되지 않은 경우 안내 및 즉시 선택 유도
-            showAppMessage(
-                '도면 폴더/파일 미지정',
-                `찾는 단품코드: <strong>[${code}]</strong><br><br>아직 도면 파일이 연결되지 않았습니다.<br>아래 <strong>[도면 폴더/파일 지정]</strong> 버튼을 눌러 PC는 도면 폴더를, 태블릿은 다운받은 PDF 파일들을 선택해 주세요.`,
-                true
-            );
+        function showDrawingNotice(title, messageHTML) {
+            document.getElementById('drawingNoticeTitle').textContent = title;
+            document.getElementById('drawingNoticeMessage').innerHTML = messageHTML;
+            document.getElementById('drawingNoticeModal').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function createPartCardHTML(part) {
@@ -766,14 +703,15 @@
                         <div class="mt-2">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h4 class="text-lg font-extrabold text-white tracking-tight">${part.drawingNo}</h4>
+                                <!-- 품번 버튼 클릭 시 숨겨진 단품코드와 일치하는 도면 열기 (단품코드 자체는 미표시) -->
                                 <button 
                                     type="button"
                                     onclick="openPartDrawing('${part.id}')"
                                     class="text-lg font-bold font-mono text-amber-300 bg-slate-900 hover:bg-amber-500/20 px-2 py-0.5 rounded-lg border border-amber-500/40 hover:border-amber-400 transition cursor-pointer flex items-center gap-1 shadow-sm group"
-                                    title="품번 터치 시 [단품코드.pdf] 도면 열기"
+                                    title="품번 클릭 시 [단품코드.pdf] 도면 열기"
                                 >
                                     <span>${part.itemNo || '-'}</span>
-                                    <svg class="w-4 h-4 text-amber-400 opacity-70 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                    <i data-lucide="file-text" class="w-4 h-4 text-amber-400 opacity-70 group-hover:opacity-100"></i>
                                 </button>
                             </div>
                             <p class="text-xs font-medium text-slate-300 mt-1">${part.partName}</p>
@@ -832,9 +770,7 @@
                                     : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
                                 } ${!isSelector ? 'cursor-not-allowed opacity-75' : ''}"
                             >
-                                ${part.isCompleted 
-                                    ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' 
-                                    : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'}
+                                <i data-lucide="${part.isCompleted ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
                                 <span>${part.isCompleted ? '선별 완료' : '선별 대기'}</span>
                             </button>
                         </div>
@@ -861,9 +797,9 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-white text-base truncate">${part.drawingNo}</span>
-                                <button type="button" onclick="openPartDrawing('${part.id}')" class="text-base font-bold font-mono text-amber-300 bg-slate-900 hover:bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/40 hover:border-amber-400 transition cursor-pointer flex items-center gap-1" title="품번 터치 시 [단품코드.pdf] 도면 열기">
+                                <button type="button" onclick="openPartDrawing('${part.id}')" class="text-base font-bold font-mono text-amber-300 bg-slate-900 hover:bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/40 hover:border-amber-400 transition cursor-pointer flex items-center gap-1" title="품번 클릭 시 [단품코드.pdf] 도면 열기">
                                     <span>${part.itemNo || '-'}</span>
-                                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-400"></i>
                                 </button>
                             </div>
                             <p class="text-xs text-slate-400 truncate">${part.partName} [${part.location}]</p>
@@ -917,8 +853,8 @@
         }
 
         function setupEventListeners() {
+            // 도면 폴더 선택 버튼 및 안내 모달 이벤트
             document.getElementById('selectDrawingFolderBtn').addEventListener('click', selectDrawingFolder);
-            document.getElementById('drawingFilesInput').addEventListener('change', handleDrawingFilesSelected);
             document.getElementById('closeDrawingNoticeBtn').addEventListener('click', () => {
                 document.getElementById('drawingNoticeModal').classList.add('hidden');
             });
@@ -957,54 +893,47 @@
 
                     if (configObj && configObj.apiKey && configObj.projectId) {
                         localStorage.setItem('smart_parts_firebase_config', JSON.stringify(configObj));
-                        document.getElementById('cloudModal').classList.add('hidden');
+                        alert("Firebase 클라우드 실시간 동기화 설정이 저장되었습니다. 페이지를 새로고침합니다.");
                         location.reload();
                     } else {
                         throw new Error('필수 항목이 누락되었습니다.');
                     }
                 } catch (e) {
-                    showAppMessage('설정 형식 오류', '입력하신 Firebase 설정 형식을 읽을 수 없습니다.<br>Firebase 콘솔에서 복사한 전체 내용을 그대로 붙여넣어 주세요.');
+                    alert("설정 형식을 읽을 수 없습니다. Firebase 콘솔에서 복사한 전체 내용을 그대로 붙여넣어 주세요.");
                 }
             });
 
             document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
                 localStorage.removeItem('smart_parts_firebase_config');
-                document.getElementById('cloudModal').classList.add('hidden');
+                alert("클라우드 연동이 해제되고 로컬 모드로 전환됩니다.");
                 location.reload();
             });
 
             // 신규 프로젝트 추가
             document.getElementById('addProjectBtn').addEventListener('click', () => {
-                document.getElementById('newProjectName').value = '';
                 document.getElementById('projectModal').classList.remove('hidden');
-                document.getElementById('newProjectName').focus();
             });
             document.getElementById('closeProjectModal').addEventListener('click', () => {
                 document.getElementById('projectModal').classList.add('hidden');
             });
             document.getElementById('saveProjectBtn').addEventListener('click', () => {
                 const name = document.getElementById('newProjectName').value.trim();
-                if (!name) {
-                    showAppMessage('입력 오류', '생성할 프로젝트 이름을 입력해 주세요.');
-                    return;
+                if (name) {
+                    appState.projects[name] = [];
+                    appState.currentProject = name;
+                    saveData();
+                    initProjectDropdown();
+                    renderApp();
+                    document.getElementById('projectModal').classList.add('hidden');
+                    document.getElementById('newProjectName').value = '';
                 }
-                if (appState.projects[name]) {
-                    showAppMessage('중복 이름', '이미 동일한 이름의 프로젝트가 존재합니다.');
-                    return;
-                }
-                appState.projects[name] = [];
-                appState.currentProject = name;
-                saveData();
-                initProjectDropdown();
-                renderApp();
-                document.getElementById('projectModal').classList.add('hidden');
-                document.getElementById('newProjectName').value = '';
             });
 
-            // 프로젝트 삭제 이벤트
+            // 프로젝트 삭제 이벤트 (Firebase Firestore 실시간 동기화 반영)
             document.getElementById('deleteProjectBtn').addEventListener('click', () => {
                 document.getElementById('deleteProjectNamePreview').textContent = appState.currentProject;
                 document.getElementById('deleteProjectModal').classList.remove('hidden');
+                lucide.createIcons();
             });
             document.getElementById('cancelDeleteProjectBtn').addEventListener('click', () => {
                 document.getElementById('deleteProjectModal').classList.add('hidden');
@@ -1013,6 +942,7 @@
                 const projectToDelete = appState.currentProject;
                 delete appState.projects[projectToDelete];
 
+                // Firebase 클라우드 연결 상태라면 클라우드 DB 문서도 완전히 삭제
                 if (isFirebaseConnected && db) {
                     db.collection('projects').doc(projectToDelete).delete()
                         .catch(err => console.error("Firebase Project Delete Error:", err));
@@ -1075,7 +1005,7 @@
                     document.getElementById('pinInput').value = '';
                     renderApp();
                 } else {
-                    showAppMessage('인증 실패', 'PIN 번호가 올바르지 않습니다. (기본 PIN: <strong>1234</strong>)');
+                    alert('PIN 번호가 올바르지 않습니다.');
                 }
             });
 
@@ -1116,11 +1046,11 @@
                 } else {
                     const newName = document.getElementById('renameProjectInput').value.trim();
                     if (!newName) {
-                        showAppMessage('입력 오류', '새 프로젝트 이름을 입력해 주세요.');
+                        alert('새 프로젝트 이름을 입력해 주세요.');
                         return;
                     }
                     if (appState.projects[newName]) {
-                        showAppMessage('중복 이름', '입력하신 새 프로젝트 이름도 이미 존재합니다.');
+                        alert('입력하신 새 프로젝트 이름도 이미 존재합니다.');
                         return;
                     }
                     saveImportedProject(newName, pendingImportData.parts);
@@ -1136,12 +1066,7 @@
             select.innerHTML = '';
             
             const projectKeys = Object.keys(appState.projects);
-            if (projectKeys.length === 0) {
-                appState.projects["NEW_PROJECT_01"] = [];
-                appState.currentProject = "NEW_PROJECT_01";
-                projectKeys.push("NEW_PROJECT_01");
-            }
-            if (!appState.projects[appState.currentProject]) {
+            if (!projectKeys.includes(appState.currentProject) && projectKeys.length > 0) {
                 appState.currentProject = projectKeys[0];
             }
 
@@ -1160,68 +1085,67 @@
             };
         }
 
-        function checkPartReady(part) {
-            const reqs = part.requiredProcesses || [];
-            if (reqs.length === 0) {
-                return !!part.isCompleted;
+        function updateSyncBadge(connected, statusText) {
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncStatusText');
+            const badge = document.getElementById('syncBadge');
+            if (text) text.textContent = statusText;
+            if (connected) {
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                if (badge) badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold";
+            } else {
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400";
+                if (badge) badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700/50 text-slate-300 border border-slate-600/50 text-xs font-medium";
             }
-            const allProcessesDone = reqs.every(procKey => part.processes && part.processes[procKey]);
-            return allProcessesDone && !!part.isCompleted;
         }
 
-        function updateSyncBadge(isConnected, text) {
-            const badge = document.getElementById('syncBadge');
-            const dot = document.getElementById('syncDot');
-            const statusText = document.getElementById('syncStatusText');
-            if (!badge || !statusText) return;
-
-            if (isConnected) {
-                badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-medium";
-                if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-                statusText.textContent = text || "클라우드 실시간 동기화 중";
-            } else {
-                badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700/50 text-slate-300 border border-slate-600/50 text-xs font-medium";
-                if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400";
-                statusText.textContent = text || "로컬 모드";
-            }
+        // 부재 준비 완료 여부 판정 (필요 공정 0개일 때는 선별완료 즉시 준비 완료)
+        function checkPartReady(part) {
+            const reqs = part.requiredProcesses || [];
+            const allProcDone = reqs.length === 0 ? true : reqs.every(k => part.processes && part.processes[k] === true);
+            return allProcDone && part.isCompleted === true;
         }
 
         function renderApp() {
+            const parts = appState.projects[appState.currentProject] || [];
             const container = document.getElementById('partsContainer');
             const emptyState = document.getElementById('emptyState');
-            if (!container) return;
 
-            const currentParts = appState.projects[appState.currentProject] || [];
-            
-            const filteredParts = currentParts.filter(part => {
-                const query = appState.searchQuery.toLowerCase();
-                const matchSearch = !query || 
-                    (part.drawingNo && part.drawingNo.toLowerCase().includes(query)) ||
-                    (part.partName && part.partName.toLowerCase().includes(query)) ||
-                    (part.itemNo && part.itemNo.toLowerCase().includes(query)) ||
-                    (part.material && part.material.toLowerCase().includes(query)) ||
-                    (part.location && part.location.toLowerCase().includes(query));
+            const roleBadge = document.getElementById('roleBadge');
+            if (appState.userRole === 'SELECTOR') {
+                roleBadge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold";
+                roleBadge.innerHTML = `<i data-lucide="edit-3" class="w-3.5 h-3.5"></i><span>선별자 모드 (입력 가능)</span>`;
+            } else {
+                roleBadge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold";
+                roleBadge.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>조회 전용 (Read Only)</span>`;
+            }
 
-                const isReady = checkPartReady(part);
-                let matchStatus = true;
-                if (appState.statusFilter === 'READY') matchStatus = isReady;
-                else if (appState.statusFilter === 'SELECTED') matchStatus = part.isCompleted;
-                else if (appState.statusFilter === 'PENDING') matchStatus = !isReady;
+            const total = parts.length;
+            const selectedCount = parts.filter(p => p.isCompleted).length;
+            const readyCount = parts.filter(p => checkPartReady(p)).length;
+            const readyPercent = total > 0 ? Math.round((readyCount / total) * 100) : 0;
 
-                return matchSearch && matchStatus;
+            document.getElementById('statTotalParts').textContent = total;
+            document.getElementById('statSelectedParts').textContent = selectedCount;
+            document.getElementById('statReadyParts').textContent = readyCount;
+            document.getElementById('progressPercent').textContent = `${readyPercent}%`;
+            document.getElementById('progressBar').style.width = `${readyPercent}%`;
+
+            const filteredParts = parts.filter(p => {
+                const q = appState.searchQuery.toLowerCase();
+                const matchesSearch = 
+                    (p.drawingNo || '').toLowerCase().includes(q) || 
+                    (p.partName || '').toLowerCase().includes(q) || 
+                    (p.itemNo || '').toLowerCase().includes(q) ||
+                    (p.material || '').toLowerCase().includes(q) ||
+                    (p.location || '').toLowerCase().includes(q);
+                
+                if (!matchesSearch) return false;
+                if (appState.statusFilter === 'READY') return checkPartReady(p);
+                if (appState.statusFilter === 'SELECTED') return p.isCompleted;
+                if (appState.statusFilter === 'PENDING') return !p.isCompleted;
+                return true;
             });
-
-            const totalParts = currentParts.length;
-            const selectedParts = currentParts.filter(p => p.isCompleted).length;
-            const readyParts = currentParts.filter(p => checkPartReady(p)).length;
-
-            document.getElementById('statTotalParts').textContent = totalParts;
-            document.getElementById('statSelectedParts').textContent = selectedParts;
-            document.getElementById('statReadyParts').textContent = readyParts;
-
-            const progress = totalParts > 0 ? Math.round((readyParts / totalParts) * 100) : 0;
-            document.getElementById('progressPercent').textContent = `${progress}%`;
-            document.getElementById('progressBar').style.width = `${progress}%`;
 
             if (filteredParts.length === 0) {
                 container.innerHTML = '';
@@ -1230,37 +1154,149 @@
                 emptyState.classList.add('hidden');
                 if (appState.viewMode === 'CARD') {
                     container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
-                    container.innerHTML = filteredParts.map(createPartCardHTML).join('');
+                    container.innerHTML = filteredParts.map(p => createPartCardHTML(p)).join('');
                 } else {
                     container.className = "flex flex-col gap-2";
-                    container.innerHTML = filteredParts.map(createPartRowHTML).join('');
+                    container.innerHTML = filteredParts.map(p => createPartRowHTML(p)).join('');
                 }
             }
 
-            const roleBadge = document.getElementById('roleBadge');
-            if (roleBadge) {
-                if (appState.userRole === 'SELECTOR') {
-                    roleBadge.className = "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold";
-                    roleBadge.innerHTML = `<span>✅ 선별자 작업 모드</span>`;
-                } else {
-                    roleBadge.className = "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold";
-                    roleBadge.innerHTML = `<span>👁️ 조회 전용 (Read Only)</span>`;
-                }
-            }
+            lucide.createIcons();
         }
 
-        // 스마트 엑셀 불러오기
-        async function handleImportClick() {
-            if (typeof XLSX === 'undefined') {
-                showAppMessage('라이브러리 로딩 오류', '엑셀 처리 모듈(SheetJS)을 불러오지 못했습니다. 네트워크 연결을 확인 후 새로고침해 주세요.');
+        function buildExcelWorkbook() {
+            const parts = appState.projects[appState.currentProject] || [];
+            if (parts.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
+                return null;
+            }
+
+            const exportData = parts.map((p, idx) => {
+                const reqs = p.requiredProcesses || [];
+                const reqLabels = reqs.map(k => {
+                    const found = PROCESS_LIST.find(item => item.key === k);
+                    return found ? found.label : k;
+                }).join(', ');
+
+                const row = {
+                    'No': idx + 1,
+                    '품번': p.itemNo || '-',
+                    '단품코드': p.singleItemCode || '',
+                    '자재구분': p.material || '일반',
+                    '도번': p.drawingNo,
+                    '품명': p.partName,
+                    '적치Location': p.location,
+                    '적용공정': reqLabels,
+                    '필요수량': p.totalQty,
+                    '선별수량': p.selectedQty,
+                    '최종선별': p.isCompleted ? '완료' : '대기',
+                    '부재준비완료': checkPartReady(p) ? 'READY' : '미완료',
+                    '선별담당자': p.selector
+                };
+                PROCESS_LIST.forEach(proc => {
+                    if (reqs.includes(proc.key)) {
+                        row[proc.label] = p.processes && p.processes[proc.key] ? '완료' : '미완료';
+                    } else {
+                        row[proc.label] = '-';
+                    }
+                });
+                return row;
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, appState.currentProject);
+            return workbook;
+        }
+
+        function exportToExcel() {
+            const parts = appState.projects[appState.currentProject] || [];
+            if (parts.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
                 return;
             }
 
+            const defaultFileName = currentFileHandle ? currentFileHandle.name : `${appState.currentProject}_파트선별현황.xlsx`;
+            document.getElementById('exportFileNameInput').value = defaultFileName;
+            document.getElementById('exportOverwriteModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function selectNewExportPath() {
+            const currentName = document.getElementById('exportFileNameInput').value.trim() || `${appState.currentProject}_파트선별현황.xlsx`;
+
+            if ('showSaveFilePicker' in window) {
+                try {
+                    const newHandle = await window.showSaveFilePicker({
+                        suggestedName: currentName,
+                        types: [{
+                            description: 'Excel 통합 문서 (*.xlsx)',
+                            accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+                        }]
+                    });
+                    currentFileHandle = newHandle;
+                    document.getElementById('exportFileNameInput').value = newHandle.name;
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.error('Path change error:', err);
+                        alert('경로를 변경하는 중 오류가 발생했습니다.');
+                    }
+                }
+            } else {
+                alert('현재 브라우저에서는 파일 경로 탐색기 팝업을 지원하지 않습니다.\n입력란에서 파일명을 직접 수정하신 후 저장을 눌러주세요.');
+            }
+        }
+
+        async function executeExport() {
+            const wb = buildExcelWorkbook();
+            if (!wb) return;
+
+            const targetFileName = document.getElementById('exportFileNameInput').value.trim() || `${appState.currentProject}_파트선별현황.xlsx`;
+
+            if (currentFileHandle && currentFileHandle.name === targetFileName) {
+                try {
+                    const writable = await currentFileHandle.createWritable();
+                    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    await writable.write(excelBuffer);
+                    await writable.close();
+                    alert(`기존 파일 [${currentFileHandle.name}]에 성공적으로 덮어쓰기 저장되었습니다.`);
+                    return;
+                } catch (err) {
+                    console.warn('Direct overwrite failed, falling back to download:', err);
+                }
+            }
+
+            if ('showSaveFilePicker' in window && !currentFileHandle) {
+                try {
+                    const newHandle = await window.showSaveFilePicker({
+                        suggestedName: targetFileName,
+                        types: [{
+                            description: 'Excel 통합 문서 (*.xlsx)',
+                            accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+                        }]
+                    });
+                    currentFileHandle = newHandle;
+                    const writable = await newHandle.createWritable();
+                    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    await writable.write(excelBuffer);
+                    await writable.close();
+                    alert(`지정된 위치 [${newHandle.name}]에 성공적으로 저장되었습니다.`);
+                    return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+
+            XLSX.writeFile(wb, targetFileName);
+            currentFileHandle = null;
+        }
+
+        async function handleImportClick() {
             if ('showOpenFilePicker' in window) {
                 try {
                     const [fileHandle] = await window.showOpenFilePicker({
                         types: [{
-                            description: 'Excel Files',
+                            description: 'Excel / CSV 파일',
                             accept: {
                                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
                                 'application/vnd.ms-excel': ['.xls'],
@@ -1272,246 +1308,146 @@
                     currentFileHandle = fileHandle;
                     const file = await fileHandle.getFile();
                     parseAndLoadExcel(file);
+                    return;
                 } catch (err) {
-                    if (err.name !== 'AbortError') {
-                        console.error('파일 선택 오류:', err);
-                        document.getElementById('excelFileInput').click();
-                    }
+                    if (err.name === 'AbortError') return;
+                    console.warn('File System Access API fallback:', err);
                 }
-            } else {
-                document.getElementById('excelFileInput').click();
             }
+            document.getElementById('excelFileInput').click();
         }
 
-        function importFromExcelFallback(e) {
-            const file = e.target.files[0];
-            if (file) {
-                currentFileHandle = null;
-                parseAndLoadExcel(file);
-                e.target.value = ''; // 동일 파일 재선택 허용
-            }
+        function importFromExcelFallback(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            currentFileHandle = null;
+            parseAndLoadExcel(file);
+            event.target.value = '';
         }
 
         function parseAndLoadExcel(file) {
-            const rawProjectName = file.name.replace(/\.[^/.]+$/, "").trim();
-            const projectName = rawProjectName || "NEW_PROJECT";
-
+            const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
             const reader = new FileReader();
-            reader.onload = (event) => {
-                try {
-                    const data = new Uint8Array(event.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const json = XLSX.utils.sheet_to_json(worksheet);
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet);
 
-                    const importedParts = json.map((row, idx) => {
-                        let requiredProcesses = [];
-                        const processesState = {};
+                if (jsonData.length === 0) {
+                    alert('엑셀 파일에 데이터가 없습니다.');
+                    return;
+                }
 
-                        const rawProcStr = row['적용공정'] || row['공정'] || row['Processes'];
-                        const isBlankProcStr = !rawProcStr || String(rawProcStr).trim() === '' || ['N/A', '-', '없음', 'NONE'].includes(String(rawProcStr).trim().toUpperCase());
-
-                        if (!isBlankProcStr && typeof rawProcStr === 'string') {
-                            PROCESS_LIST.forEach(proc => {
-                                if (rawProcStr.toLowerCase().includes(proc.label.toLowerCase()) || rawProcStr.toLowerCase().includes(proc.key)) {
-                                    requiredProcesses.push(proc.key);
+                // 헬퍼: 키 공백 제거 매칭으로 셀 값 유연하게 찾기
+                const getCellValue = (row, candidates) => {
+                    const rowKeys = Object.keys(row);
+                    for (const candidate of candidates) {
+                        const cleanCand = candidate.replace(/\s+/g, '').toLowerCase();
+                        for (const rKey of rowKeys) {
+                            const cleanRKey = rKey.replace(/\s+/g, '').toLowerCase();
+                            if (cleanRKey === cleanCand) {
+                                const val = row[rKey];
+                                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                                    return String(val).trim();
                                 }
-                            });
-                        } else if (isBlankProcStr) {
-                            requiredProcesses = [];
-                        } else {
-                            PROCESS_LIST.forEach(proc => {
-                                const val = row[proc.label] || row[proc.key];
-                                if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== 'N/A' && String(val).trim() !== '-') {
-                                    requiredProcesses.push(proc.key);
-                                }
-                            });
+                            }
                         }
+                    }
+                    return '';
+                };
 
-                        requiredProcesses.forEach(procKey => {
-                            const procObj = PROCESS_LIST.find(p => p.key === procKey);
-                            const label = procObj ? procObj.label : procKey;
-                            const val = String(row[label] || row[procKey] || '').trim().toUpperCase();
+                const isDoneValue = (val) => {
+                    if (!val) return false;
+                    const s = String(val).trim().toUpperCase();
+                    return s === '완료' || s === 'O' || s === 'Y' || s === 'YES' || s === 'TRUE' || s === '1' || s === 'READY';
+                };
 
-                            if (['완료', 'O', 'Y', '1', 'TRUE', 'READY'].includes(val)) {
-                                processesState[procKey] = true;
-                            } else {
-                                processesState[procKey] = false;
+                const importedParts = jsonData.map((row, idx) => {
+                    const rawProcessText = getCellValue(row, ['적용공정', '공정', 'Process']);
+                    const reqProcesses = [];
+                    
+                    // 공정란이 빈칸인 경우 0개(빈 배열) 유지
+                    if (rawProcessText && rawProcessText !== '-' && rawProcessText.toUpperCase() !== 'N/A' && rawProcessText !== '없음') {
+                        PROCESS_LIST.forEach(proc => {
+                            if (rawProcessText.toUpperCase().includes(proc.label.toUpperCase())) {
+                                reqProcesses.push(proc.key);
                             }
                         });
+                    }
 
-                        const selectionVal = String(row['최종선별'] || row['선별수량'] || row['선별완료'] || row['Selected'] || '').trim().toUpperCase();
-                        const isCompleted = ['완료', 'O', 'Y', '1', 'TRUE'].includes(selectionVal) || (parseInt(row['선별수량'] || 0) >= parseInt(row['총수량'] || row['수량'] || 1) && parseInt(row['선별수량'] || 0) > 0);
-
-                        const totalQty = parseInt(row['총수량'] || row['수량'] || row['Qty'] || 1);
-                        const selectedQty = isCompleted ? totalQty : parseInt(row['선별수량'] || 0);
-
-                        let singleItemCode = '';
-                        const possibleCodeKeys = ['단품코드', '단품 코드', '단품', 'Item Code', 'ItemCode', 'SingleCode', 'Part Code'];
-                        for (const key of possibleCodeKeys) {
-                            if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
-                                singleItemCode = String(row[key]).trim();
-                                break;
+                    // 공정별 개별 열 완료 여부 파싱
+                    const processStatus = {};
+                    PROCESS_LIST.forEach(proc => {
+                        const procCellVal = getCellValue(row, [proc.label, proc.key]);
+                        if (isDoneValue(procCellVal)) {
+                            processStatus[proc.key] = true;
+                            if (!reqProcesses.includes(proc.key)) {
+                                reqProcesses.push(proc.key);
                             }
+                        } else {
+                            processStatus[proc.key] = false;
                         }
-                        if (!singleItemCode) {
-                            const rowKeys = Object.keys(row);
-                            const matchedKey = rowKeys.find(k => k.replace(/\s+/g, '').includes('단품코드') || k.replace(/\s+/g, '').includes('ItemCode'));
-                            if (matchedKey && row[matchedKey]) {
-                                singleItemCode = String(row[matchedKey]).trim();
-                            }
-                        }
-
-                        return {
-                            id: `IMP_${Date.now()}_${idx}`,
-                            material: row['자재구분'] || row['자재'] || row['재질'] || row['Material'] || 'PLATE',
-                            itemNo: row['품번'] || row['Item No'] || row['Part Code'] || `ITEM-${idx + 1}`,
-                            singleItemCode: singleItemCode,
-                            drawingNo: row['도면번호'] || row['도번'] || row['Part No'] || `PART-${idx + 1}`,
-                            partName: row['품명'] || row['Part Name'] || '미지정',
-                            location: row['위치(Location)'] || row['위치'] || row['Location'] || 'A-00',
-                            totalQty: totalQty,
-                            selectedQty: selectedQty,
-                            isCompleted: isCompleted,
-                            requiredProcesses: requiredProcesses,
-                            processes: processesState,
-                            selector: row['선별자'] || row['담당자'] || '-'
-                        };
                     });
 
-                    if (importedParts.length > 0) {
-                        if (appState.projects[projectName]) {
-                            pendingImportData = { projectName, parts: importedParts };
-                            document.getElementById('dupProjectNamePreview').textContent = projectName;
-                            document.getElementById('duplicateProjectModal').classList.remove('hidden');
-                        } else {
-                            saveImportedProject(projectName, importedParts);
-                        }
-                    } else {
-                        showAppMessage('데이터 없음', '엑셀 시트에서 유효한 부품 행을 찾지 못했습니다.');
+                    // 최종선별 및 부재준비완료 상태 인식
+                    const finalSelVal = getCellValue(row, ['최종선별', '선별완료', '선별상태']);
+                    const readyStatusVal = getCellValue(row, ['부재준비완료', '준비완료', 'READY']);
+                    const isReadyStatus = isDoneValue(readyStatusVal);
+                    const isFinalCompleted = isDoneValue(finalSelVal) || isReadyStatus;
+
+                    if (isReadyStatus && reqProcesses.length > 0) {
+                        reqProcesses.forEach(k => { processStatus[k] = true; });
                     }
-                } catch (err) {
-                    console.error('Excel parse error:', err);
-                    showAppMessage('엑셀 읽기 오류', '엑셀 파일 형식을 해석하는 중 오류가 발생했습니다.');
+
+                    const totalQty = parseInt(getCellValue(row, ['필요수량', '수량', 'Qty'])) || 1;
+                    const rawSelectedQty = getCellValue(row, ['선별수량']);
+                    let selectedQty = rawSelectedQty !== '' ? (parseInt(rawSelectedQty) || 0) : (isFinalCompleted ? totalQty : 0);
+
+                    const itemNoVal = getCellValue(row, ['품번', 'Item No', 'ItemNo', 'No']) || '-';
+                    // 단품코드 열 정보 추출 (공백 제거/대소문자 유연 매칭)
+                    const singleItemCodeVal = getCellValue(row, ['단품코드', '단품', 'Item Code', 'ItemCode', 'SingleCode', 'PartCode']);
+
+                    return {
+                        id: "IMP_" + Date.now() + "_" + idx,
+                        itemNo: itemNoVal,
+                        singleItemCode: singleItemCodeVal,
+                        material: getCellValue(row, ['자재구분', '자재', 'Material']) || 'PLATE',
+                        drawingNo: getCellValue(row, ['도번', 'Drawing No', 'DrawingNo']) || 'UNKNOWN',
+                        partName: getCellValue(row, ['품명', 'Part Name', 'PartName']) || '이름없음',
+                        location: getCellValue(row, ['적치Location', 'Location', '적치위치']) || '미지정',
+                        totalQty: totalQty,
+                        selectedQty: selectedQty,
+                        isCompleted: isFinalCompleted,
+                        requiredProcesses: reqProcesses,
+                        processes: processStatus,
+                        selector: getCellValue(row, ['선별담당자', '담당자', 'Selector']) || '미배정'
+                    };
+                });
+
+                if (appState.projects[fileNameWithoutExt]) {
+                    pendingImportData = {
+                        projectName: fileNameWithoutExt,
+                        parts: importedParts
+                    };
+                    document.getElementById('dupProjectNamePreview').textContent = fileNameWithoutExt;
+                    document.getElementById('duplicateProjectModal').classList.remove('hidden');
+                    lucide.createIcons();
+                } else {
+                    saveImportedProject(fileNameWithoutExt, importedParts);
                 }
             };
             reader.readAsArrayBuffer(file);
         }
 
-        function saveImportedProject(projName, partsData) {
-            appState.projects[projName] = partsData;
-            appState.currentProject = projName;
+        function saveImportedProject(projectName, parts) {
+            appState.projects[projectName] = parts;
+            appState.currentProject = projectName;
             saveData();
             initProjectDropdown();
             renderApp();
             pendingImportData = null;
-            showAppMessage('엑셀 불러오기 완료', `프로젝트 <strong>[${projName}]</strong> (${partsData.length}개 부품) 로드가 완료되었습니다.`);
-        }
-
-        function exportToExcel() {
-            if (typeof XLSX === 'undefined') {
-                showAppMessage('라이브러리 로딩 오류', '엑셀 처리 모듈(SheetJS)을 불러오지 못했습니다. 네트워크 연결을 확인 후 새로고침해 주세요.');
-                return;
-            }
-            const defaultName = currentFileHandle ? currentFileHandle.name : `${appState.currentProject}.xlsx`;
-            document.getElementById('exportFileNameInput').value = defaultName;
-            document.getElementById('exportOverwriteModal').classList.remove('hidden');
-        }
-
-        async function selectNewExportPath() {
-            if ('showSaveFilePicker' in window) {
-                try {
-                    const currentName = document.getElementById('exportFileNameInput').value.trim() || `${appState.currentProject}.xlsx`;
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName: currentName,
-                        types: [{
-                            description: 'Excel Files',
-                            accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
-                        }]
-                    });
-                    currentFileHandle = handle;
-                    document.getElementById('exportFileNameInput').value = handle.name;
-                } catch (err) {
-                    if (err.name !== 'AbortError') {
-                        console.error('경로 선택 중 오류:', err);
-                    }
-                }
-            } else {
-                showAppMessage('저장 경로 안내', '사용 중인 브라우저 환경에서는 기기의 기본 다운로드 폴더로 파일이 저장됩니다.');
-            }
-        }
-
-        async function executeExport() {
-            const customFileName = document.getElementById('exportFileNameInput').value.trim() || `${appState.currentProject}.xlsx`;
-            const parts = appState.projects[appState.currentProject] || [];
-            
-            const exportData = parts.map(p => {
-                const reqs = p.requiredProcesses || [];
-                const reqLabels = reqs.map(k => {
-                    const found = PROCESS_LIST.find(pr => pr.key === k);
-                    return found ? found.label : k;
-                }).join(', ');
-
-                const rowObj = {
-                    '자재구분': p.material || 'PLATE',
-                    '품번': p.itemNo || '-',
-                    '단품코드': p.singleItemCode || '-',
-                    '도면번호': p.drawingNo,
-                    '품명': p.partName,
-                    '위치(Location)': p.location,
-                    '총수량': p.totalQty,
-                    '선별수량': p.selectedQty,
-                    '적용공정': reqLabels
-                };
-
-                PROCESS_LIST.forEach(proc => {
-                    if (reqs.includes(proc.key)) {
-                        rowObj[proc.label] = p.processes && p.processes[proc.key] ? '완료' : '대기';
-                    } else {
-                        rowObj[proc.label] = 'N/A';
-                    }
-                });
-
-                rowObj['최종선별'] = p.isCompleted ? '완료' : '대기';
-                rowObj['부재준비완료'] = checkPartReady(p) ? 'READY' : '진행중';
-
-                return rowObj;
-            });
-
-            const worksheet = XLSX.utils.json_to_sheet(exportData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, appState.currentProject.substring(0, 30));
-
-            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-
-            if ('showSaveFilePicker' in window) {
-                try {
-                    let fileHandle = currentFileHandle;
-                    if (!fileHandle || fileHandle.name !== customFileName) {
-                        fileHandle = await window.showSaveFilePicker({
-                            suggestedName: customFileName,
-                            types: [{
-                                description: 'Excel Files',
-                                accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
-                            }]
-                        });
-                        currentFileHandle = fileHandle;
-                    }
-
-                    const writable = await fileHandle.createWritable();
-                    await writable.write(excelBuffer);
-                    await writable.close();
-
-                    showAppMessage('엑셀 내보내기 완료', `선택하신 경로의 파일 <strong>[${fileHandle.name}]</strong> 에 저장이 완료되었습니다.`);
-                    return;
-                } catch (err) {
-                    if (err.name === 'AbortError') return;
-                    console.warn('직접 덮어쓰기 저장 중 오류 발생:', err);
-                }
-            }
-
-            XLSX.writeFile(workbook, customFileName);
+            alert(`[${projectName}] 프로젝트로 총 ${parts.length}개의 부품 데이터가 로드되었습니다.`);
         }
     </script>
 </body>
