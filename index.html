@@ -108,6 +108,8 @@
                     <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
                 </button>
                 <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden">
+                <!-- [추가] 폴더 직접 접근(showDirectoryPicker)이 안 되는 브라우저용 도면 폴더 선택 입력창 -->
+                <input type="file" id="drawingFolderInput" webkitdirectory multiple class="hidden">
                 <button id="excelExportBtn" type="button" class="bg-slate-700 hover:bg-slate-600 p-2 rounded-lg border border-slate-600 text-slate-200 transition" title="엑셀 내보내기">
                     <i data-lucide="download" class="w-4 h-4 text-blue-400"></i>
                 </button>
@@ -409,6 +411,12 @@
         // 도면 저장 폴더 DirectoryHandle 저장용
         let drawingDirectoryHandle = null;
 
+        // [추가] 대체 방식(webkitdirectory)으로 선택한 PDF 파일 목록 (메모리에만 보관, 새로고침 시 다시 선택 필요)
+        let drawingFileList = null;
+        let drawingFolderName = '';
+        // [추가] 폴더 미지정 상태에서 품번을 눌렀을 때, 폴더 선택 후 이어서 열 부품 ID
+        let pendingDrawingPartId = null;
+
         // 불러온 파일의 핸들 저장 (실제 덮어쓰기용)
         let currentFileHandle = null;
 
@@ -549,14 +557,46 @@
                 } catch (err) {
                     if (err.name !== 'AbortError') {
                         console.error('Directory picker error:', err);
-                        alert('폴더를 선택할 수 없습니다. 브라우저 설정을 확인해 주세요.');
+                        // [변경] 직접 접근이 실패하면 대체 방식으로 폴더 선택
+                        openDrawingFolderInput();
                     }
                 }
             } else {
-                showDrawingNotice(
-                    '도면 열람 안내',
-                    '모바일/태블릿 또는 현재 브라우저 환경에서는 로컬 폴더 직접 접근이 제한됩니다. PC Chrome/Edge 브라우저에서 도면 폴더를 지정해 주세요.'
-                );
+                // [변경] 안내 메시지 대신 대체 방식(webkitdirectory)으로 폴더 선택
+                openDrawingFolderInput();
+            }
+        }
+
+        // [추가] 대체 방식 폴더 선택 창 열기
+        function openDrawingFolderInput() {
+            document.getElementById('drawingFolderInput').click();
+        }
+
+        // [추가] 대체 방식으로 폴더를 선택했을 때 PDF 목록 저장
+        function handleDrawingFolderInput(event) {
+            const allFiles = Array.from(event.target.files || []);
+            event.target.value = '';
+            if (allFiles.length === 0) return;
+
+            const pdfFiles = allFiles.filter(f => f.name.toLowerCase().endsWith('.pdf'));
+            if (pdfFiles.length === 0) {
+                pendingDrawingPartId = null;
+                showDrawingNotice('도면 없음', '선택한 폴더(파일)에 PDF 도면이 없습니다. 도면이 들어 있는 폴더를 다시 선택해 주세요.');
+                return;
+            }
+
+            drawingFileList = pdfFiles;
+            drawingDirectoryHandle = null; // 대체 방식 사용 시 기존 핸들 대신 파일 목록 사용
+            const relPath = pdfFiles[0].webkitRelativePath || '';
+            drawingFolderName = relPath.includes('/') ? relPath.split('/')[0] : `PDF ${pdfFiles.length}개`;
+            updateDrawingFolderUI(drawingFolderName);
+
+            if (pendingDrawingPartId) {
+                const partId = pendingDrawingPartId;
+                pendingDrawingPartId = null;
+                openPartDrawing(partId);
+            } else {
+                alert(`도면 폴더가 [${drawingFolderName}] (으)로 지정되었습니다. (PDF ${pdfFiles.length}개)`);
             }
         }
 
@@ -573,22 +613,40 @@
             }
 
             // 폴더가 아직 선택되지 않았을 때 선택 유도
-            if (!drawingDirectoryHandle) {
+            if (!drawingDirectoryHandle && !drawingFileList) {
                 if ('showDirectoryPicker' in window) {
                     try {
                         const handle = await window.showDirectoryPicker();
                         await saveDrawingFolderHandle(handle);
                     } catch (err) {
                         if (err.name === 'AbortError') return;
+                        // [변경] 직접 접근 실패 시 대체 방식으로 폴더 선택 후 이어서 열기
+                        pendingDrawingPartId = partId;
+                        openDrawingFolderInput();
+                        return;
                     }
                 } else {
-                    showDrawingNotice('도면폴더 미지정', `찾는 단품코드: [${code}.pdf]<br>도면 폴더를 선택할 수 없는 환경입니다.`);
+                    // [변경] 대체 방식으로 폴더 선택 → 선택이 끝나면 이 부품 도면을 이어서 엶
+                    pendingDrawingPartId = partId;
+                    openDrawingFolderInput();
                     return;
                 }
             }
 
-            if (drawingDirectoryHandle) {
+            if (drawingDirectoryHandle || drawingFileList) {
+                // [추가] 두 방식 모두 같은 형태({name, getFile})의 목록으로 만들어 검색
+                const folderName = drawingDirectoryHandle ? drawingDirectoryHandle.name : drawingFolderName;
                 try {
+                    const candidates = [];
+                    if (drawingDirectoryHandle) {
+                        for await (const entry of drawingDirectoryHandle.values()) {
+                            if (entry.kind !== 'file') continue;
+                            candidates.push({ name: entry.name, getFile: () => entry.getFile() });
+                        }
+                    } else {
+                        drawingFileList.forEach(f => candidates.push({ name: f.name, getFile: async () => f }));
+                    }
+
                     // 각 하이픈(-) 세그먼트에서 앞자리의 무의미한 0을 제거하는 정규화 함수
                     // 예: "01" -> "1", "02" -> "2", "04A" -> "4A", "03A-1" -> "3A-1"
                     const normalizeSegment = (seg) => {
@@ -615,8 +673,7 @@
                     const targetTokens = parseCodeTokens(code);
                     const matchedFiles = [];
 
-                    for await (const entry of drawingDirectoryHandle.values()) {
-                        if (entry.kind !== 'file') continue;
+                    for (const entry of candidates) {
                         const fileName = entry.name;
                         if (!fileName.toLowerCase().endsWith('.pdf')) continue;
 
@@ -645,7 +702,7 @@
 
                         if (isBaseMatch || isFullMatch) {
                             matchedFiles.push({
-                                handle: entry,
+                                entry: entry,
                                 fileName: fileName,
                                 revNum: revNum
                             });
@@ -656,16 +713,16 @@
                         // 리비전 번호가 가장 큰 파일 우선 정렬 (최신 리비전 선택)
                         matchedFiles.sort((a, b) => b.revNum - a.revNum);
                         const bestMatch = matchedFiles[0];
-                        const file = await bestMatch.handle.getFile();
+                        const file = await bestMatch.entry.getFile();
                         const fileUrl = URL.createObjectURL(file);
                         window.open(fileUrl, '_blank');
                         return;
                     } else {
-                        showDrawingNotice('도면 없음', `지정된 도면 폴더 [${drawingDirectoryHandle.name}] 내에 <strong>[${code}]</strong> 와(과) 일치하는 PDF 도면 파일을 찾을 수 없습니다.`);
+                        showDrawingNotice('도면 없음', `지정된 도면 폴더 [${folderName}] 내에 <strong>[${code}]</strong> 와(과) 일치하는 PDF 도면 파일을 찾을 수 없습니다.`);
                     }
                 } catch (err) {
                     console.error('도면 검색 중 오류 발생:', err);
-                    showDrawingNotice('도면 읽기 오류', `지정된 도면 폴더 [${drawingDirectoryHandle.name}] 내의 도면 파일을 읽는 도중 오류가 발생했습니다. 폴더 권한을 다시 지정해 주세요.`);
+                    showDrawingNotice('도면 읽기 오류', `지정된 도면 폴더 [${folderName}] 내의 도면 파일을 읽는 도중 오류가 발생했습니다. 폴더 권한을 다시 지정해 주세요.`);
                 }
             }
         }
@@ -855,6 +912,7 @@
         function setupEventListeners() {
             // 도면 폴더 선택 버튼 및 안내 모달 이벤트
             document.getElementById('selectDrawingFolderBtn').addEventListener('click', selectDrawingFolder);
+            document.getElementById('drawingFolderInput').addEventListener('change', handleDrawingFolderInput);
             document.getElementById('closeDrawingNoticeBtn').addEventListener('click', () => {
                 document.getElementById('drawingNoticeModal').classList.add('hidden');
             });
